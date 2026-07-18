@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ro" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flooare.ro | Portalul Arhetipurilor & Armonia Sferelor</title>
+    <!-- Tailwind CSS pentru layout de lux -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js pentru vizualizări avansate -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts premium -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@200;300;400;500;600;750&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold-primary: #dfb743;
+            --gold-light: #fbeba7;
+            --gold-dark: #aa7c11;
+            --gold-glow: rgba(223, 183, 67, 0.2);
+            --obsidian-deep: #03060c;
+            --obsidian-card: rgba(10, 16, 28, 0.85);
+            --platinum: #f3f4f6;
+            --warm-gray: #9ca3af;
+            --accent-warm: #d97706;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--obsidian-deep);
+            color: var(--platinum);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(223, 183, 67, 0.05) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(217, 119, 6, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(223, 183, 67, 0.02) 0%, transparent 60%);
+            overflow-x: hidden;
+        }
+
+        .header-font { font-family: 'Cinzel', serif; }
+        .poetic-font { font-family: 'Playfair Display', serif; }
+
+        .royal-gold-text {
+            background: linear-gradient(135deg, #ffffff 0%, #fbeba7 30%, #dfb743 75%, #aa7c11 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-border-lux {
+            border: 1px solid rgba(223, 183, 67, 0.12);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gold-border-lux:hover {
+            border-color: rgba(223, 183, 67, 0.35);
+            box-shadow: 0 10px 40px var(--gold-glow);
+            transform: translateY(-2px);
+        }
+
+        .matrix-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            max-width: 450px;
+            margin: auto;
+        }
+
+        .matrix-slot {
+            background: rgba(4, 8, 16, 0.95);
+            border: 1px solid rgba(223, 183, 67, 0.08);
+            aspect-ratio: 1.15 / 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 14px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .matrix-slot::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(223, 183, 67, 0.05) 0%, transparent 75%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .matrix-slot.active {
+            border-color: rgba(223, 183, 67, 0.3);
+            background: rgba(223, 183, 67, 0.02);
+            box-shadow: inset 0 0 15px rgba(223, 183, 67, 0.03);
+        }
+
+        .matrix-slot.active::before {
+            opacity: 1;
+        }
+
+        .matrix-slot .cell-number {
+            font-size: 2.1rem;
+            font-weight: 300;
+            color: #ffffff;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1px;
+            z-index: 10;
+            transition: all 0.4s ease;
+        }
+
+        .matrix-slot.active .cell-number {
+            color: var(--gold-light);
+            text-shadow: 0 0 12px rgba(223, 183, 67, 0.25);
+            font-weight: 400;
+        }
+
+        .matrix-slot .cell-title {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            color: var(--warm-gray);
+            letter-spacing: 2px;
+            margin-top: 6px;
+            z-index: 10;
+            font-weight: 500;
+            text-align: center;
+            padding: 0 4px;
+        }
+
+        .matrix-slot.active .cell-title {
+            color: var(--gold-primary);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--obsidian-deep); }
+        ::-webkit-scrollbar-thumb { background: rgba(223, 183, 67, 0.15); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold-primary); }
+
+        #scrollProgress {
+            position: fixed;
+            top: 0; left: 0; width: 0%; height: 3px;
+            background: linear-gradient(to right, var(--gold-dark), var(--gold-primary), var(--gold-light));
+            z-index: 100;
+        }
+
+        @keyframes subtle-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .floating-accent {
+            animation: subtle-float 6s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="selection:bg-amber-500 selection:text-black">
+
+    <div id="scrollProgress"></div>
+
+    <!-- Navigation Header -->
+    <nav class="fixed top-0 w-full z-40 bg-black/85 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="header-font text-xl font-bold tracking-[0.3em] text-white flex items-center gap-2">
+                FLOOARE<span class="text-amber-500">.RO</span>
+            </div>
+            <div class="hidden md:flex gap-10 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400">
+                <a href="#analizator" class="hover:text-amber-500 transition duration-300">Sanctuarul Diagnozei</a>
+                <a href="#filosofie" class="hover:text-amber-500 transition duration-300">Marea Filosofie</a>
+                <a href="#fundamente" class="hover:text-amber-500 transition duration-300">Cunoașterea Academică</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Header Section -->
+    <header class="relative pt-44 pb-24 px-6 text-center overflow-hidden min-h-screen flex items-center justify-center">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(223,183,67,0.06)_0%,transparent_75%)] pointer-events-none"></div>
+        
+        <div class="max-w-4xl mx-auto relative z-10 space-y-8">
+            <div class="inline-block px-5 py-1.5 border border-amber-500/10 rounded-full bg-amber-500/5 backdrop-blur-md floating-accent">
+                <span class="text-[9px] font-bold uppercase tracking-[0.5em] text-amber-500">Mysterium Geometricum • Cântecul Arhetipal</span>
+            </div>
+            
+            <h1 class="header-font text-3xl sm:text-5xl md:text-6xl font-black tracking-widest text-white leading-tight">
+                Matricea Sufletului & <br>
+                <span class="royal-gold-text italic poetic-font font-light tracking-normal lowercase">Arhitectura Energetică a Ființei</span>
+            </h1>
+            
+            <p class="max-w-2xl mx-auto text-slate-300 text-sm sm:text-base font-light leading-relaxed poetic-font italic">
+                „Nu suntem un număr de celule, ci o simfonie de frecvențe. Întoarce-te la tine prin geometria pură a minții și descoperă harta fină a călătoriei tale pământești.”
+            </p>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4 pt-4">
+                <a href="#analizator" class="px-8 py-4 bg-gradient-to-r from-amber-700 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-500 text-black font-extrabold uppercase tracking-[0.2em] text-[10px] rounded-lg transition-all duration-300 shadow-xl shadow-amber-950/20">
+                    Spre Sanctuarul Diagnozei
+                </a>
+                <a href="#filosofie" class="px-8 py-4 border border-amber-500/25 hover:border-amber-500 text-white font-bold uppercase tracking-[0.2em] text-[10px] rounded-lg transition-all duration-300 backdrop-blur-sm">
+                    Descoperă Filosofia
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 pb-24 space-y-32">
+
+        <!-- Calculator Section -->
+        <section id="analizator" class="scroll-mt-24">
+            <div class="bg-gradient-to-b from-slate-950 via-black to-slate-950 border-2 border-amber-500/20 rounded-3xl p-6 md:p-14 backdrop-blur-xl relative overflow-hidden shadow-[0_0_50px_rgba(223,183,67,0.12)]">
+                <div class="absolute -top-40 -right-40 w-96 h-96 bg-amber-500/5 rounded-full blur-[120px] pointer-events-none"></div>
+                <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-amber-500/3 rounded-full blur-[120px] pointer-events-none"></div>
+                
+                <div class="max-w-2xl mx-auto text-center mb-16 space-y-3">
+                    <span class="text-[9px] font-bold text-amber-500 uppercase tracking-[0.4em] header-font">Instrumentul de Calcul Transcendent</span>
+                    <h2 class="header-font text-2xl md:text-4xl text-white font-extrabold tracking-widest uppercase">Motorul Alchimic de Diagnoză</h2>
+                    <p class="text-slate-400 text-xs font-light poetic-font italic">Completează datele ființei tale pentru a decripta straturile subtile ale întrupării tale.</p>
+                </div>
+
+                <!-- Input Form -->
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="space-y-2">
+                        <label class="text-[9px] font-bold uppercase tracking-[0.12em] text-amber-500/90 header-font">Numele Complet (Melodia Eului)</label>
+                        <input type="text" id="calcName" placeholder="Ex: Popescu Ioan Adrian" class="w-full h-14 bg-black/60 border border-white/10 px-4 rounded-xl text-white focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/20 outline-none transition text-xs font-light tracking-wide font-serif italic placeholder-slate-600">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[9px] font-bold uppercase tracking-[0.12em] text-amber-500/90 header-font">Data Întrupării (Zi / Lună / An)</label>
+                        <input type="date" id="calcDob" class="w-full h-14 bg-black/60 border border-white/10 px-4 rounded-xl text-white focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/20 outline-none transition text-xs font-light tracking-wide font-mono">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[9px] font-bold uppercase tracking-[0.12em] text-amber-500/90 header-font">Locul Primului Suflu (Oraș)</label>
+                        <input type="text" id="calcPlace" placeholder="Ex: Bucuresti" class="w-full h-14 bg-black/60 border border-white/10 px-4 rounded-xl text-white focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/20 outline-none transition text-xs font-light tracking-wide placeholder-slate-600">
+                    </div>
+                </div>
+
+                <button onclick="calculateSupremeNumerology()" class="w-full py-5 bg-gradient-to-r from-amber-700 via-amber-500 to-amber-700 hover:from-amber-600 hover:to-amber-400 text-black font-extrabold uppercase tracking-[0.25em] text-[10px] rounded-xl transition-all duration-500 transform hover:-translate-y-0.5 shadow-xl shadow-amber-950/20">
+                    Inițiază Decodarea Sacră a Ființei
+                </button>
+
+                <!-- Results Dashboard -->
+                <div id="supremeDashboard" class="hidden mt-20 pt-16 border-t border-white/5 space-y-16">
+                    
+                    <div class="grid lg:grid-cols-12 gap-12 items-start">
+                        
+                        <!-- Pythagoras Matrix -->
+                        <div class="lg:col-span-5 space-y-8">
+                            <div class="text-center space-y-1">
+                                <h3 class="header-font text-xl text-amber-500 font-bold tracking-widest">Matricea Psiho-Informațională</h3>
+                                <p id="workingNumbersLabel" class="text-[9px] text-slate-500 font-mono tracking-widest uppercase font-semibold"></p>
+                            </div>
+
+                            <div class="matrix-container" id="pythagorasMatrix">
+                                <div class="matrix-slot" data-slot="1"><span class="cell-number" id="cell1">-</span><span class="cell-title">Monada Eului (1)</span></div>
+                                <div class="matrix-slot" data-slot="4"><span class="cell-number" id="cell4">-</span><span class="cell-title">Templul Somatic (4)</span></div>
+                                <div class="matrix-slot" data-slot="7"><span class="cell-number" id="cell7">-</span><span class="cell-title">Geniul Creator (7)</span></div>
+                                <div class="matrix-slot" data-slot="2"><span class="cell-number" id="cell2">-</span><span class="cell-title">Suflul Vital (2)</span></div>
+                                <div class="matrix-slot" data-slot="5"><span class="cell-number" id="cell5">-</span><span class="cell-title">Axa Intuitivă (5)</span></div>
+                                <div class="matrix-slot" data-slot="8"><span class="cell-number" id="cell8">-</span><span class="cell-title">Karma Ancestrală (8)</span></div>
+                                <div class="matrix-slot" data-slot="3"><span class="cell-number" id="cell3">-</span><span class="cell-title">Focul Noetic (3)</span></div>
+                                <div class="matrix-slot" data-slot="6"><span class="cell-number" id="cell6">-</span><span class="cell-title">Alchimia Muncii (6)</span></div>
+                                <div class="matrix-slot" data-slot="9"><span class="cell-number" id="cell9">-</span><span class="cell-title">Memoria Sferelor (9)</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Radar Chart Area -->
+                        <div class="lg:col-span-4 space-y-8">
+                            <div class="text-center space-y-1">
+                                <h3 class="header-font text-xl text-amber-500 font-bold tracking-widest">Planurile Existenței</h3>
+                                <p class="text-[8px] text-slate-500 tracking-[0.2em] uppercase font-semibold">Distribuția forțelor vitale</p>
+                            </div>
+                            <div class="relative w-full h-72 flex justify-center">
+                                <canvas id="radarCanvas"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Destiny / Soul Frequency Indicators -->
+                        <div class="lg:col-span-3 space-y-6">
+                            <div class="text-center lg:text-left space-y-1">
+                                <h3 class="header-font text-xl text-amber-500 font-bold tracking-widest">Frecvențe Cheie</h3>
+                                <p class="text-[8px] text-slate-500 tracking-[0.2em] uppercase font-semibold">Tonalitățile de rezonanță</p>
+                            </div>
+                            <div class="grid grid-cols-1 gap-4">
+                                <div class="bg-black/30 p-4 rounded-xl border border-white/5 text-center">
+                                    <p class="text-[8px] text-amber-500/70 font-bold uppercase tracking-widest header-font mb-1">Raza Destinului (Calea Vieții)</p>
+                                    <span id="destinyDigit" class="text-3xl font-black text-white header-font royal-gold-text">0</span>
+                                </div>
+                                <div class="bg-black/30 p-4 rounded-xl border border-white/5 text-center">
+                                    <p class="text-[8px] text-amber-500/70 font-bold uppercase tracking-widest header-font mb-1">Gematria Numelui (Masca Publică)</p>
+                                    <span id="nameDigit" class="text-3xl font-black text-white header-font royal-gold-text">0</span>
+                                </div>
+                                <div class="bg-black/30 p-4 rounded-xl border border-white/5 text-center">
+                                    <p class="text-[8px] text-amber-500/70 font-bold uppercase tracking-widest header-font mb-1">Vibrația Locului Natal</p>
+                                    <span id="placeDigit" class="text-2xl font-bold text-white header-font">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Lifecycle Curve / Biorhythm -->
+                    <div class="bg-black/30 p-6 md:p-10 rounded-2xl border border-white/5">
+                        <div class="text-center mb-6 space-y-1">
+                            <h3 class="header-font text-xl text-amber-500 font-bold tracking-widest">Marea Maree a Timpului</h3>
+                            <p class="text-xs text-slate-450 mt-1 poetic-font italic">Graficul fluxului și refluxului energetic pe parcursul etapelor vieții (cicluri de 12 ani)</p>
+                        </div>
+                        <div class="w-full h-72 relative">
+                            <canvas id="lifecycleCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Interpretations Container -->
+                    <div class="bg-black/50 p-6 md:p-12 rounded-2xl border border-white/5 relative">
+                        <div class="absolute inset-0 bg-gradient-to-b from-amber-500/5 to-transparent pointer-events-none rounded-2xl"></div>
+                        <div id="interpretationContent" class="text-slate-300 text-sm leading-relaxed space-y-10 relative z-10">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Manifesto/Philosophy Section -->
+        <section id="filosofie" class="relative py-20 px-8 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgba(223,183,67,0.05)_0%,transparent_60%)] border border-white/5">
+            <div class="max-w-3xl mx-auto text-center space-y-8">
+                <span class="text-[9px] font-bold text-amber-500 uppercase tracking-[0.4em] header-font">Manifestul Sferelor</span>
+                <h3 class="header-font text-2xl md:text-4xl text-white font-bold tracking-widest uppercase">Cântul Ascuns al Geometriei</h3>
+                <blockquote class="italic text-slate-300 text-base md:text-xl font-light leading-relaxed poetic-font">
+                    „Adevărata matematică nu adună cifre reci, ci măsoară distanța sacră dintre inima omului și respirația Universului. Când îți cunoști numărul, nu primești o etichetă, ci cheia acordării propriului tău instrument la marea simfonie cosmică.”
+                </blockquote>
+                <p class="text-slate-400 text-xs leading-relaxed font-light">
+                    Pentru Pitagora, ordinea geometrică era limbajul pe care divinul îl folosea pentru a prinde formă fizică. Fiecare suflet coboară în materie purtând o amprentă de vibrații perfecte. Prin înțelegerea subtilă a acestor cifre, facem pasul de la haosul vieții de zi cu zi la armonia conștientă, regăsindu-ne starea naturală de echilibru și forță lăuntrică.
+                </p>
+            </div>
+        </section>
+
+        <!-- Study Chambers Modules -->
+        <section id="fundamente" class="scroll-mt-24 space-y-16">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <div class="inline-block px-4 py-1 border border-amber-500/10 rounded-full bg-amber-500/5">
+                    <span class="text-[9px] font-bold uppercase tracking-[0.3em] text-amber-500 header-font">Scriborium Hermeticum</span>
+                </div>
+                <h2 class="header-font text-2xl md:text-4xl text-white font-black tracking-widest uppercase">Camerele Inițierii Academice</h2>
+                <p class="text-slate-400 text-xs font-light poetic-font italic">
+                    Descoperă fundamentele științifice și metafizice ale numerologiei de elită prin modulele noastre interactive de studiu.
+                </p>
+            </div>
+
+            <!-- Grid Modules -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                
+                <!-- Modul 1 -->
+                <div class="gold-border-lux bg-slate-950/50 p-8 rounded-2xl flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="text-5xl font-extralight text-amber-500/10 header-font">I</div>
+                        <h3 class="header-font text-lg text-amber-500 font-bold tracking-wide">Schița Noetică a Ființei</h3>
+                        <p class="text-slate-400 text-xs leading-relaxed poetic-font italic">
+                            O incursiune academică profundă în cele 9 compartimente ale Pătratului lui Pitagora. Depășim superstiția cifrelor izolate pentru a înțelege cum interacționează straturile psihologice, somaticul și spiritul.
+                        </p>
+                    </div>
+                    <button onclick="revealSection('archetypesModal')" class="w-full py-3.5 border border-amber-500/20 hover:border-amber-500 hover:bg-amber-500/5 text-amber-500 font-bold uppercase tracking-widest text-[8px] rounded-lg transition-all">
+                        Pășește în Prima Cameră
+                    </button>
+                </div>
+
+                <!-- Modul 2 -->
+                <div class="gold-border-lux bg-slate-950/50 p-8 rounded-2xl flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="text-5xl font-extralight text-amber-500/10 header-font">II</div>
+                        <h3 class="header-font text-lg text-amber-500 font-bold tracking-wide">Ecuațiile Sacre ale Devenirii</h3>
+                        <p class="text-slate-400 text-xs leading-relaxed poetic-font italic">
+                            Algoritmii de calcul ai celor 4 Numere de Lucru (W1-W4), extrași din cele mai riguroase școli pitagoreice. Învățăm despre zestrea de geneză, karma de neam și canalele de transmutare energetică voluntară.
+                        </p>
+                    </div>
+                    <button onclick="revealSection('algorithmsModal')" class="w-full py-3.5 border border-amber-500/20 hover:border-amber-500 hover:bg-amber-500/5 text-amber-500 font-bold uppercase tracking-widest text-[8px] rounded-lg transition-all">
+                        Explorează Ecuațiile Sacre
+                    </button>
+                </div>
+
+                <!-- Modul 3 -->
+                <div class="gold-border-lux bg-slate-950/50 p-8 rounded-2xl flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="text-5xl font-extralight text-amber-500/10 header-font">III</div>
+                        <h3 class="header-font text-lg text-amber-500 font-bold tracking-wide">Cursuri Academice de Eliberare</h3>
+                        <p class="text-slate-400 text-xs leading-relaxed poetic-font italic">
+                            Prezentarea programelor noastre de studiu riguros concepute pentru auto-analiză obiectivă. O metodă ce refuză fatalismul comercial pentru a dărui cunoaștere curată și eliberarea deplină a minții.
+                        </p>
+                    </div>
+                    <button onclick="revealSection('academyModal')" class="w-full py-3.5 border border-amber-500/20 hover:border-amber-500 hover:bg-amber-500/5 text-amber-500 font-bold uppercase tracking-widest text-[8px] rounded-lg transition-all">
+                        Calea Studiului Academic
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal 1: Schița Noetică -->
+    <div id="archetypesModal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-xl overflow-y-auto p-4 md:p-12 animate-in fade-in duration-300">
+        <div class="max-w-3xl mx-auto bg-slate-950/80 border border-amber-500/20 p-6 md:p-12 rounded-3xl relative mt-8">
+            <button onclick="hideSection('archetypesModal')" class="absolute top-5 right-5 text-amber-500 hover:text-white font-bold text-[9px] tracking-widest">✕ ÎNCHIDE</button>
+            
+            <div class="space-y-8">
+                <span class="text-[9px] font-bold text-amber-500 uppercase tracking-[0.4em] header-font">STUDIU APARTAMENTUL I • SAPIENTIA DIVINA</span>
+                <h2 class="header-font text-2xl md:text-4xl text-white font-extrabold tracking-widest uppercase">Arhetipurile & Matricea Primară</h2>
+                
+                <p class="text-slate-300 text-xs md:text-sm leading-relaxed font-light poetic-font italic">
+                    Matricea reprezintă un ecran energetic în care cele 9 celule vibrează ca filtre cosmice. Absența sau excesul unei cifre indică zone de învățare sau rezervoare imense de forță:
+                </p>
+
+                <div class="grid md:grid-cols-3 gap-6 pt-6 border-t border-white/5">
+                    <div class="p-4 bg-black/40 rounded-xl border border-white/5">
+                        <h4 class="text-amber-500 font-bold text-xs uppercase tracking-widest header-font mb-2">Axa Somatică (1-4-7)</h4>
+                        <p class="text-slate-400 text-[10px] leading-relaxed font-light">
+                            Planul fizic, de manifestare materială și vitalitate a formei. Ne arată modul cum forța voinței (1) își construiește corpul (4) și își folosește scânteia norocului pământesc (7).
+                        </p>
+                    </div>
+                    <div class="p-4 bg-black/40 rounded-xl border border-white/5">
+                        <h4 class="text-amber-500 font-bold text-xs uppercase tracking-widest header-font mb-2">Axa Vitală (2-5-8)</h4>
+                        <p class="text-slate-400 text-[10px] leading-relaxed font-light">
+                            Planul conexiunilor și al simțirii subtile. Aici energia vitală (2) se unește cu centrul intuitiv (5) și simțul profund al responsabilității și datoriei de neam (8).
+                        </p>
+                    </div>
+                    <div class="p-4 bg-black/40 rounded-xl border border-white/5">
+                        <h4 class="text-amber-500 font-bold text-xs uppercase tracking-widest header-font mb-2">Axa Noetică (3-6-9)</h4>
+                        <p class="text-slate-400 text-[10px] leading-relaxed font-light">
+                            Planul conștiinței logice și al amintirii. Focul creator (3) se sprijină pe logica muncii manuale și a organizării (6) pentru a stoca totul în marea memorie a sferelor (9).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-4">
+                    <h3 class="header-font text-base text-white font-bold tracking-wide">O perspectivă blândă și profundă</h3>
+                    <p class="text-slate-300 text-xs leading-relaxed font-light poetic-font italic">
+                        Dacă ai celule goale în matrice, numerologia de elită nu le consideră defecte, ci porți de potențial curat. Absența unei cifre înseamnă că ești liber să o construiești prin experiențe conștiente, fără a purta condiționări grele din trecut. Acolo unde este exces (multe cifre în aceeași celulă), se află un fluviu de energie ce trebuie ghidat cu iubire și disciplină pentru a nu se revărsa în stres fizic.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Ecuațiile Devenirii -->
+    <div id="algorithmsModal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-xl overflow-y-auto p-4 md:p-12 animate-in fade-in duration-300">
+        <div class="max-w-3xl mx-auto bg-slate-950/80 border border-amber-500/20 p-6 md:p-12 rounded-3xl relative mt-8">
+            <button onclick="hideSection('algorithmsModal')" class="absolute top-5 right-5 text-amber-500 hover:text-white font-bold text-[9px] tracking-widest">✕ ÎNCHIDE</button>
+            
+            <div class="space-y-8">
+                <span class="text-[9px] font-bold text-amber-500 uppercase tracking-[0.4em] header-font">STUDIU APARTAMENTUL II • NUMERE OPERATIVE</span>
+                <h2 class="header-font text-2xl md:text-4xl text-white font-extrabold tracking-widest uppercase">Algoritmii de Lucru Pitagoreici</h2>
+                
+                <p class="text-slate-300 text-xs md:text-sm leading-relaxed font-light poetic-font italic">
+                    Calcularea corectă a celor patru Numere Operative (W1 - W4) reprezintă motorul dinamic al întregii interpretări psihologice:
+                </p>
+
+                <div class="space-y-4 pt-4 border-t border-white/5">
+                    <div class="flex gap-4 items-start">
+                        <div class="w-12 h-12 bg-amber-500/5 border border-amber-500/15 flex items-center justify-center font-bold text-amber-500 rounded-xl header-font text-base">W1</div>
+                        <div class="flex-1">
+                            <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-1 header-font">Primul Număr Operativ: Potențialul Genezei</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed font-light">Suma tuturor cifrelor care compun data ta de naștere. Reprezintă volumul brut de energie pură cu care sufletul tău intră în acest ciclu terestru.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <div class="w-12 h-12 bg-amber-500/5 border border-amber-500/15 flex items-center justify-center font-bold text-amber-500 rounded-xl header-font text-base">W2</div>
+                        <div class="flex-1">
+                            <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-1 header-font">Al Doilea Număr Operativ: Raza Destinului</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed font-light">Reducerea matematică a primului număr la o singură cifră. Este nota fundamentală a vieții, poarta pe care trebuie să o treci pentru a fi în acord cu Universul.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <div class="w-12 h-12 bg-amber-500/5 border border-amber-500/15 flex items-center justify-center font-bold text-amber-500 rounded-xl header-font text-base">W3</div>
+                        <div class="flex-1">
+                            <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-1 header-font">Al Treilea Număr Operativ: Datoria Strămoșească</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed font-light">Obținut prin formula W1 - (2 * d1), unde d1 este prima cifră diferită de zero a zilei nașterii. Indică zestrea sau karma pe care o aduci din marea linie a strămoșilor tăi.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <div class="w-12 h-12 bg-amber-500/5 border border-amber-500/15 flex items-center justify-center font-bold text-amber-500 rounded-xl header-font text-base">W4</div>
+                        <div class="flex-1">
+                            <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-1 header-font">Al Patrulea Număr Operativ: Virtutea de Pornire</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed font-light">Suma redusă a cifrelor din W3. Este marea forță latentă cu care te-ai născut și care te-a protejat instinctiv în prima parte a copilăriei.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Cursurile Academice -->
+    <div id="academyModal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-xl overflow-y-auto p-4 md:p-12 animate-in fade-in duration-300">
+        <div class="max-w-3xl mx-auto bg-slate-950/80 border border-amber-500/20 p-6 md:p-12 rounded-3xl relative mt-8">
+            <button onclick="hideSection('academyModal')" class="absolute top-5 right-5 text-amber-500 hover:text-white font-bold text-[9px] tracking-widest">✕ ÎNCHIDE</button>
+            
+            <div class="space-y-8">
+                <span class="text-[9px] font-bold text-amber-500 uppercase tracking-[0.4em] header-font">STUDIU APARTAMENTUL III • CURRICULA</span>
+                <h2 class="header-font text-2xl md:text-4xl text-white font-extrabold tracking-widest uppercase">Programele de Studiu Academic</h2>
+                
+                <p class="text-slate-300 text-xs md:text-sm leading-relaxed font-light poetic-font italic">
+                    Cursurile noastre academice sunt create pentru a oferi instrumente clare, adânci și eliberate de dogme sau fatalisme comerciale. Ne propunem o singură misiune: **eliberarea minții prin cunoaștere obiectivă de sine**.
+                </p>
+
+                <div class="space-y-4 pt-4 border-t border-white/5">
+                    <div class="p-5 bg-black/50 rounded-xl border border-white/5">
+                        <h4 class="text-amber-500 font-bold text-xs uppercase tracking-widest header-font mb-2">Nivelul I: Bazele Geometriei Sufletului</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed font-light">
+                            Înțelegerea profundă a celor 9 compartimente, studiul golurilor din matrice și învățarea modului în care putem compensa calitățile neactive în mod conștient.
+                        </p>
+                    </div>
+                    <div class="p-5 bg-black/50 rounded-xl border border-white/5">
+                        <h4 class="text-amber-500 font-bold text-xs uppercase tracking-widest header-font mb-2">Nivelul II: Alchimie & Canale de Transmutare</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed font-light">
+                            Cum deplasăm energia sub presiune între linii și celule, cum calculăm dinamic interacțiunile dintre matricea ta și cea a oamenilor dragi și cum citim bioritmul de destin pe cicluri mari de viață.
+                        </p>
+                    </div>
+                    <div class="p-5 bg-amber-500/5 rounded-xl border border-amber-500/10">
+                        <h4 class="text-white font-bold text-xs uppercase tracking-widest header-font mb-2">Filosofia Noastră</h4>
+                        <p class="text-slate-300 text-xs leading-relaxed font-light poetic-font italic">
+                            Oamenii nu sunt victimele unui destin pre-scris în cifre. Cifrele sunt doar coordonatele unei hărți energetice. Așa cum un marinar bun folosește vântul în avantajul lui, tot așa un om trezit își folosește matricea pentru a pluti liber deasupra furtunilor vieții.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 bg-black/40 py-16">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="space-y-2 text-center md:text-left">
+                <div class="header-font text-lg font-bold text-white tracking-[0.2em]">FLOOARE<span class="text-amber-500">.RO</span></div>
+                <p class="text-slate-600 text-[9px] uppercase tracking-[0.25em]">Sanctuarul Oficial al Cunoașterii Pitagoreice • © 2026</p>
+            </div>
+            <div class="flex gap-8 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                <a href="#analizator" class="hover:text-amber-500 transition">Calculator</a>
+                <a href="#filosofie" class="hover:text-amber-500 transition">Filosofie</a>
+                <a href="#fundamente" class="hover:text-amber-500 transition">Module</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let radarChartInstance = null;
+        let lifecycleChartInstance = null;
+
+        // Pythagorean Alphabet Conversion Table
+        const gematriaTable = {
+            'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6, 'G': 7, 'H': 8, 'I': 9,
+            'J': 1, 'K': 2, 'L': 3, 'M': 4, 'N': 5, 'O': 6, 'P': 7, 'Q': 8, 'R': 9,
+            'S': 1, 'T': 2, 'U': 3, 'V': 4, 'W': 5, 'X': 6, 'Y': 7, 'Z': 8,
+            'Ă': 1, 'Â': 1, 'Î': 9, 'Ș': 1, 'Ț': 2
+        };
+
+        // Scroll progress indicator
+        window.addEventListener('scroll', () => {
+            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+            const scrolled = window.scrollY;
+            if (scrollable > 0) {
+                document.getElementById('scrollProgress').style.width = `${(scrolled / scrollable) * 100}%`;
+            }
+        });
+
+        function revealSection(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideSection(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function reduceToSingleDigit(n) {
+            while (n > 9 && n !== 11 && n !== 22) {
+                n = n.toString().split('').reduce((acc, d) => acc + parseInt(d, 10), 0);
+            }
+            return n;
+        }
+
+        function forceSingleDigit(n) {
+            while (n > 9) {
+                n = n.toString().split('').reduce((acc, d) => acc + parseInt(d, 10), 0);
+            }
+            return n;
+        }
+
+        function calculateGematria(text) {
+            if (!text) return 0;
+            const cleaned = text.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            let sum = 0;
+            for (let char of cleaned) {
+                if (gematriaTable[char]) {
+                    sum += gematriaTable[char];
+                }
+            }
+            return reduceToSingleDigit(sum);
+        }
+
+        function calculateSupremeNumerology() {
+            const nameInput = document.getElementById('calcName').value.trim();
+            const dobInput = document.getElementById('calcDob').value;
+            const placeInput = document.getElementById('calcPlace').value.trim();
+
+            if (!nameInput || !dobInput) {
+                const notification = document.createElement('div');
+                notification.style = "position:fixed; bottom:24px; right:24px; background:rgba(170, 124, 17, 0.95); color:white; padding:16px 24px; border-radius:12px; z-index:100; font-family:'Cinzel', serif; font-size:11px; tracking-wide; border: 1px solid rgba(223, 183, 67, 0.3); backdrop-filter: blur(8px);";
+                notification.innerText = "Te rugăm să notezi cu blândețe Numele de naștere și Data Întrupării.";
+                document.body.appendChild(notification);
+                setTimeout(() => notification.remove(), 4000);
+                return;
+            }
+
+            const parts = dobInput.split('-');
+            const yearStr = parts[0];
+            const monthStr = parts[1];
+            const dayStr = parts[2];
+
+            const dobString = dayStr + monthStr + yearStr; 
+            const digits = dobString.split('').map(Number);
+
+            // W1 = Sum of birthday digits
+            const w1 = digits.reduce((a, b) => a + b, 0);
+
+            // W2 = Sum of W1 digits
+            const w2 = reduceToSingleDigit(w1);
+
+            // W3 = W1 - 2 * (first non-zero digit of birth day)
+            const firstDayDigit = parseInt(dayStr[0]) !== 0 ? parseInt(dayStr[0]) : parseInt(dayStr[1]);
+            const w3 = Math.abs(w1 - (2 * firstDayDigit));
+
+            // W4 = Sum of W3 digits
+            const w4 = forceSingleDigit(w3);
+
+            document.getElementById('workingNumbersLabel').innerText = `Numere Operative: ${w1}.${w2} | ${w3}.${w4}`;
+
+            const nameScore = calculateGematria(nameInput);
+            const placeScore = calculateGematria(placeInput) || "-";
+
+            document.getElementById('destinyDigit').innerText = w2;
+            document.getElementById('nameDigit').innerText = nameScore;
+            document.getElementById('placeDigit').innerText = placeScore;
+
+            const fullCode = dobString + w1.toString() + w2.toString() + w3.toString() + w4.toString();
+            const occurrences = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0};
+
+            for (let char of fullCode) {
+                if (char !== '0' && occurrences[char] !== undefined) {
+                    occurrences[char]++;
+                }
+            }
+
+            for (let i = 1; i <= 9; i++) {
+                const count = occurrences[i];
+                const cellElement = document.getElementById(`cell${i}`);
+                const parentSlot = cellElement.closest('.matrix-slot');
+
+                if (count > 0) {
+                    cellElement.innerText = i.toString().repeat(count);
+                    parentSlot.classList.add('active');
+                } else {
+                    cellElement.innerText = "---";
+                    parentSlot.classList.remove('active');
+                }
+            }
+
+            const physical = occurrences[1] + occurrences[4] + occurrences[7];
+            const emotional = occurrences[2] + occurrences[5] + occurrences[8];
+            const mental = occurrences[3] + occurrences[6] + occurrences[9];
+            const intuitive = occurrences[5] + occurrences[9];
+
+            updateRadar(physical, emotional, mental, intuitive);
+
+            const yearNum = parseInt(yearStr);
+            const monthNum = parseInt(monthStr);
+            const dayNum = parseInt(dayStr);
+            const factorProduct = (dayNum * monthNum * yearNum).toString();
+            
+            const cyclePoints = [];
+            for (let i = 0; i < 7; i++) {
+                const digit = factorProduct[i % factorProduct.length] ? parseInt(factorProduct[i % factorProduct.length]) : 5;
+                cyclePoints.push(digit);
+            }
+
+            updateLifecycleChart(cyclePoints);
+            generateDeepFriendlyInterpretation(nameInput, occurrences, w1, w2, w3, w4, nameScore, placeScore, cyclePoints);
+
+            const dash = document.getElementById('supremeDashboard');
+            dash.classList.remove('hidden');
+            dash.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateRadar(p, e, m, i) {
+            const ctx = document.getElementById('radarCanvas').getContext('2d');
+            if (radarChartInstance) radarChartInstance.destroy();
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['FIZIC (1-4-7)', 'EMOȚIONAL (2-5-8)', 'MENTAL (3-6-9)', 'INTUITIV (5-9)'],
+                    datasets: [{
+                        data: [p, e, m, i],
+                        backgroundColor: 'rgba(223, 183, 67, 0.05)',
+                        borderColor: '#dfb743',
+                        borderWidth: 1.5,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#dfb743'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 8,
+                            ticks: { display: false },
+                            grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                            angleLines: { color: 'rgba(255, 255, 255, 0.04)' },
+                            pointLabels: {
+                                color: '#9ca3af',
+                                font: { family: 'Cinzel', size: 9, weight: '500' }
+                            }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function updateLifecycleChart(points) {
+            const ctx = document.getElementById('lifecycleCanvas').getContext('2d');
+            if (lifecycleChartInstance) lifecycleChartInstance.destroy();
+
+            lifecycleChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Ani 0-12', 'Ani 12-24', 'Ani 24-36', 'Ani 36-48', 'Ani 48-60', 'Ani 60-72', 'Ani 72+'],
+                    datasets: [{
+                        label: 'Vibrația Energiei Vitale',
+                        data: points,
+                        fill: true,
+                        backgroundColor: 'rgba(223, 183, 67, 0.02)',
+                        borderColor: '#dfb743',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#dfb743',
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 10,
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            ticks: { color: '#9ca3af', font: { family: 'Inter', size: 9 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9ca3af', font: { family: 'Inter', size: 9 } }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        const richInterpretations = {
+            1: {
+                0: "<strong>Pentru Tine:</strong> Îți este greu uneori să îți definești hotarele proprii și ai tendința să te lași absorbit de nevoile altora. Simți că ești pretutindeni și nicăieri în același timp. <br><strong>Ghidaj Avansat:</strong> Absența Monadei indică o personalitate de tip dizolvant, lipsită de rigiditatea eului protector. Riscul este alienarea identitară. Trebuie activată conștient auto-afirmarea blândă, dar fermă.",
+                1: "<strong>Pentru Tine:</strong> Ești o persoană de o delicatețe sufletească rară. Preferi să asculți și să sprijini, sacrificând adesea propria ta strălucire pentru a păstra pacea din jur. <br><strong>Ghidaj Avansat:</strong> O singură unitate în celula 1 indică o structură egotică subțire, extrem de sensibilă la presiunile câmpurilor celor din jur. Solicită atenție zilnică asupra limitelor și cultivarea auto-aprecierii.",
+                2: "<strong>Pentru Tine:</strong> Ai un echilibru interior foarte frumos. Poți conduce blând sau poți lucra în echipă fără să simți nevoia de a te impune cu asprime. Oamenii se simt în siguranță lângă tine. <br><strong>Ghidaj Avansat:</strong> Raportul ideal de polarități egolitice. Structura oferă destulă forță pentru independență, dar păstrează deschiderea pentru diplomație lăuntrică și ascultare.",
+                3: "<strong>Pentru Tine:</strong> Ești animat de dorințe calde și de o nevoie profundă de a fi văzut și apreciat. Căutările tale sunt adesea intense, ca un dans între încredere deplină și îndoieli discrete. <br><strong>Ghidaj Avansat:</strong> Corelație dinamică de trei impulsuri. Tensiune lăuntrică ce necesită confirmări recurente pentru a stabiliza centrul psihologic. Canalizați creativitatea în artă sau filosofie.",
+                4: "<strong>Pentru Tine:</strong> Porți în tine un stâlp puternic de voință. Când îți propui ceva, găsești mereu energia să duci lucrurile la bun sfârșit. Ai grijă însă să nu devii prea aspru cu tine însuți. <br><strong>Ghidaj Avansat:</strong> Personalitate cu o amprentă egotică robustă, generatoare de structuri organizatorice. Există riscul rigidizării în fața opiniilor divergente. Exersați flexibilitatea cognitivă.",
+                5: "<strong>Pentru Tine:</strong> Strălucirea ta este vizibilă de la distanță. Ai o carismă naturală care îi atrage pe ceilalți și capacitatea de a ghida grupuri mari de oameni spre scopuri înalte. <br><strong>Ghidaj Avansat:</strong> Un flux energetic intens al ego-ului (5 unități) care generează magnetism hipnotic și predispoziție către liderat suveran. Echilibrarea cere coborârea periodică în meditație solitară.",
+                6: "<strong>Pentru Tine:</strong> Energia eului tău este ca un vulcan gata să creeze sau să remodeleze totul în jur. Forța ta poate fi copleșitoare, de aceea este vital să o îndrepți doar spre fapte bune și vindecătoare. <br><strong>Ghidaj Avansat:</strong> Suprasaturare a canalului individualității (6+ unități). Tensiunea psihologică acumulată se cere sublimată zilnic prin efort fizic intens, creație corporală sau reforme sociale de amploare."
+            },
+            2: {
+                0: "<strong>Pentru Tine:</strong> Te simți adesea obosit și simți cum spațiile aglomerate îți absorb vitalitatea. Corpul tău are nevoie de mai multă odihnă și de momente petrecute în tăcerea naturii. <br><strong>Ghidaj Avansat:</strong> Volei bioenergetic deșert. Câmpul absoarbe pasiv vibrațiile ambientale pentru a compensa deficitul. Sunt recomandate băile de soare, plimbările desculț pe pământ și igiena strictă a interacțiunilor sociale.",
+                1: "<strong>Pentru Tine:</strong> Energia ta este delicată, ca roua dimineții. Ai tendința să obosești repede dacă te implici în certuri sau activități extrem de dinamice. Oferă-ți timp să îți reîncarci potirul. <br><strong>Ghidaj Avansat:</strong> Suflu vital de intensitate redusă. Sensibilitate crescută la bruiajul psiho-energetic. Se recomandă practici respiratorii zilnice (Pranayama) și evitarea conflictelor directe.",
+                2: "<strong>Pentru Tine:</strong> Ai o rezervă minunată de caldură și vitalitate. Ești un vindecător natural; simpla ta prezență sau o mână caldă așezată pe umărul cuiva aduce alinare și liniște. <br><strong>Ghidaj Avansat:</strong> Corelația clasică a pranei tămăduitoare. Canal deschis pentru transmisia de bioenergie. Câmpul este stabil, cald și oferă rezistență excelentă în fața somatizărilor.",
+                3: "<strong>Pentru Tine:</strong> Simți lumea dincolo de vălul fizic. Ai sclipiri de presimțire, simți stările oamenilor înainte ca aceștia să vorbească și ai nevoie de spațiu curat pentru a respira în voie. <br><strong>Ghidaj Avansat:</strong> Senzitivitate mediumică activă. Câmpul tău se conectează inconștient la rețeaua subtilă a realității. Necesită grounding regulat pentru a nu dispersa energia lăuntrică.",
+                4: "<strong>Pentru Tine:</strong> Ești ca un generator de lumină pentru cei din jur. Oamenii obosiți sau triști te caută instinctiv pentru a se încălzi la soarele tău. Ai grijă însă să îți pui limite sănătoase. <br><strong>Ghidaj Avansat:</strong> Exces generator de prană biologică. Abilități de auto-regenerare extrem de rapide. Este esențial să nu permiteți parazitarea câmpului vostru de către medii sociale toxice."
+            },
+            3: {
+                0: "<strong>Pentru Tine:</strong> Înțelegi lumea prin trăiri intuitive și magice, nu prin calcule reci. Ești un mistic al momentului prezent, dar te poți simți pierdut în fața detaliilor organizatorice sau birocratice. <br><strong>Ghidaj Avansat:</strong> Absența focului noetic indică o structură mentală nelineară. Gândirea funcționează prin sclipiri intuitive și imagini arhetipale. Se recomandă exersarea ancorării în detalii practice.",
+                1: "<strong>Pentru Tine:</strong> Mintea ta este curioasă și se aprinde repede pentru idei noi, dar își poate perde entuziasmul la fel de repede dacă lucrurile devin prea monotone. Îți place să explorezi domenii diverse. <br><strong>Ghidaj Avansat:</strong> Scânteie creatoare fluctuantă. Căutările mentale sunt dinamice, dar necesită un efort conștient de voință pentru a fi finalizate într-un proiect concret.",
+                2: "<strong>Pentru Tine:</strong> Ai o minte clară, ordonată și o capacitate frumoasă de a pune armonie acolo unde domnește haosul. Ești atras de știință, analiză și de frumusețea structurilor logice bine construite. <br><strong>Ghidaj Avansat:</strong> Canal noetic structurat optim. Gândirea este precisă, capabilă să transpună concepte abstracte în modele matematice, artistice sau organizatorice concrete.",
+                3: "<strong>Pentru Tine:</strong> Mintea ta este un ocean care nu se odihnește niciodată. Gândești profund, diseci fiecare detaliu și ești atras de secretele mari ale naturii și ale universului. Nu uita să te mai și oprești pentru a te bucura de liniște. <br><strong>Ghidaj Avansat:</strong> Supraîncărcare a procesorului mental. Gândirea hiper-analitică poate genera insomnii sau anxietate de detaliu. Sublimați acest preaplin prin scris academic sau cercetări profunde."
+            },
+            4: {
+                0: "<strong>Pentru Tine:</strong> Corpul tău este ca o floare delicată de munte. Nu are rezerve masive de forță fizică brutală, dar are o puritate deosebită care refuză toxinele. Trăiește în armonie cu ritmul naturii. <br><strong>
